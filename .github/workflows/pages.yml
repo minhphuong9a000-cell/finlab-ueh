@@ -38,7 +38,7 @@ jobs:
           grep -Fq 'id="fin-balance-control"' _site/index.html
           grep -Fq 'compact-case-index' _site/index.html
           grep -Fq 'id="fin-interaction-fix"' _site/index.html
-          grep -Fq 'class="quiz-origin"' _site/index.html
+          grep -Fq 'id="cfo-decision-challenge"' _site/index.html
           grep -Fq 'class="ueh-logo" src="data:image/' _site/index.html
           cp _site/index.html "_site/finlab-${GITHUB_SHA:0:8}.html"
           echo "Versioned website: finlab-${GITHUB_SHA:0:8}.html"
@@ -89,7 +89,7 @@ jobs:
             grep -Fq 'id="fin-balance-control"' /tmp/finlab-live.html &&
             grep -Fq 'id="fin-interaction-fix"' /tmp/finlab-live.html &&
             grep -Fq 'compact-case-index' /tmp/finlab-live.html &&
-            grep -Fq 'class="quiz-origin"' /tmp/finlab-live.html &&
+            grep -Fq 'id="cfo-decision-challenge"' /tmp/finlab-live.html &&
             grep -Fq 'class="ueh-logo" src="data:image/' /tmp/finlab-live.html &&
             grep -Fq 'class="opening5 scenario-live"' /tmp/finlab-live.html
           }
