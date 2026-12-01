@@ -43,7 +43,7 @@ print('All six photos are now stored locally and linked in index.html.')
 
 # Preserve the official UEH logo without redrawing, recolouring or stretching it.
 import base64
-logo_urls = ["https://ueh.edu.vn/images/upload/editer/Repositioning%20The%20University%20of%20Economics%20Ho%20Chi%20Minh%20city%20Towards%20A%20Multidisciplinary%20and%20Sustainable%20UEH%20University%20%284%29.png","https://ueh.edu.vn/images/upload/editer/Repositioning%20The%20University%20of%20Economics%20Ho%20Chi%20Minh%20city%20Towards%20A%20Multidisciplinary%20and%20Sustainable%20UEH%20University%20%289%29.jpg"]
+logo_urls = ["https://ueh.edu.vn/images/upload/editer/Repositioning%20The%20University%20of%20Economics%20Ho%20Chi%20Minh%20city%20Towards%20A%20Multidisciplinary%20and%20Sustainable%20UEH%20University%20%289%29.jpg"]
 logo_source = "https://ueh.edu.vn/en/news/repositioning-the-university-of-economics-ho-chi-minh-city-towards-a-multidisciplinary-and-sustainable-ueh-university-57611"
 logo_error = None
 for logo_url in logo_urls:
@@ -65,7 +65,7 @@ for logo_url in logo_urls:
         if logo_urls[0] not in page:
             raise ValueError('UEH logo slot missing')
         html.write_text(page.replace(logo_urls[0], logo_uri), encoding='utf-8')
-        print(f'UEH: official main logo embedded - {len(logo_data):,} bytes ({mime}); source: {logo_url}')
+        print(f'UEH: official alternate main logo embedded - {len(logo_data):,} bytes ({mime}); source: {logo_url}')
         break
     except Exception as exc:
         logo_error = str(exc)
