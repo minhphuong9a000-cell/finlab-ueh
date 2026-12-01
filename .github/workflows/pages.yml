@@ -32,7 +32,9 @@ jobs:
           printf '%s\n' "$GITHUB_SHA" > _site/build-version.txt
           grep -Fq 'Nguyễn Hoàng Minh Phương, Nguyễn Nam Khánh, Nguyễn Thị Thuỳ Dung.' _site/index.html
           grep -Fq 'id="fin-brand-refinement"' _site/index.html
-          grep -Fq 'Restore simple' _site/index.html || grep -Fq 'justify-content:space-evenly;gap:clamp(10px,1.4vw,20px)' _site/index.html
+          grep -Fq 'id="fin-scroll-next"' _site/index.html
+          grep -Fq 'justify-content:center;gap:clamp(11px,1.4vw,20px)' _site/index.html
+          grep -Fq 'id="fin-hero-small-details"' _site/index.html
           grep -Fq 'id="fin-balance-control"' _site/index.html
           grep -Fq 'compact-case-index' _site/index.html
           grep -Fq 'id="fin-interaction-fix"' _site/index.html
@@ -81,7 +83,9 @@ jobs:
             curl -fsSL --connect-timeout 8 --max-time 20 "$1" -o /tmp/finlab-live.html &&
             grep -Fq 'Nguyễn Hoàng Minh Phương, Nguyễn Nam Khánh, Nguyễn Thị Thuỳ Dung.' /tmp/finlab-live.html &&
             grep -Fq 'id="fin-brand-refinement"' /tmp/finlab-live.html &&
-            grep -Fq 'justify-content:space-evenly;gap:clamp(10px,1.4vw,20px)' /tmp/finlab-live.html &&
+            grep -Fq 'justify-content:center;gap:clamp(11px,1.4vw,20px)' /tmp/finlab-live.html &&
+            grep -Fq 'id="fin-scroll-next"' /tmp/finlab-live.html &&
+            grep -Fq 'id="fin-hero-small-details"' /tmp/finlab-live.html &&
             grep -Fq 'id="fin-balance-control"' /tmp/finlab-live.html &&
             grep -Fq 'id="fin-interaction-fix"' /tmp/finlab-live.html &&
             grep -Fq 'compact-case-index' /tmp/finlab-live.html &&
