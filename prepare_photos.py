@@ -40,3 +40,35 @@ s = html.read_text(encoding='utf-8')
 for entry in manifest.values(): s = s.replace(entry['url'], 'assets/' + entry['file'])
 html.write_text(s, encoding='utf-8')
 print('All six photos are now stored locally and linked in index.html.')
+
+# Preserve the official UEH logo without redrawing, recolouring or stretching it.
+import base64
+logo_urls = ["https://ueh.edu.vn/images/upload/editer/Repositioning%20The%20University%20of%20Economics%20Ho%20Chi%20Minh%20city%20Towards%20A%20Multidisciplinary%20and%20Sustainable%20UEH%20University%20%284%29.png","https://ueh.edu.vn/images/upload/editer/Repositioning%20The%20University%20of%20Economics%20Ho%20Chi%20Minh%20city%20Towards%20A%20Multidisciplinary%20and%20Sustainable%20UEH%20University%20%289%29.jpg"]
+logo_source = "https://ueh.edu.vn/en/news/repositioning-the-university-of-economics-ho-chi-minh-city-towards-a-multidisciplinary-and-sustainable-ueh-university-57611"
+logo_error = None
+for logo_url in logo_urls:
+    try:
+        req = Request(logo_url, headers={'User-Agent':'Mozilla/5.0','Accept':'image/png,image/jpeg,image/*;q=0.9','Referer':logo_source})
+        with urlopen(req, timeout=25) as response:
+            logo_data = response.read(8_000_001)
+        if logo_data.startswith(b'\x89PNG\r\n\x1a\n') and len(logo_data) > 1024:
+            mime = 'image/png'
+        elif valid(logo_data):
+            mime = 'image/jpeg'
+        else:
+            raise ValueError('Logo response is not PNG or JPEG')
+        if len(logo_data) > 8_000_000:
+            raise ValueError('Logo response too large')
+        # Embed the official original bytes in the published HTML for reliable loading.
+        logo_uri = 'data:' + mime + ';base64,' + base64.b64encode(logo_data).decode('ascii')
+        page = html.read_text(encoding='utf-8')
+        if logo_urls[0] not in page:
+            raise ValueError('UEH logo slot missing')
+        html.write_text(page.replace(logo_urls[0], logo_uri), encoding='utf-8')
+        print(f'UEH: official main logo embedded - {len(logo_data):,} bytes ({mime}); source: {logo_url}')
+        break
+    except Exception as exc:
+        logo_error = str(exc)
+else:
+    # Preserve the direct official URL as a fallback so other website edits can still publish.
+    print(f'::warning::UEH logo could not be cached; retaining direct official image URL. {logo_error}')
