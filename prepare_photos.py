@@ -41,34 +41,48 @@ for entry in manifest.values(): s = s.replace(entry['url'], 'assets/' + entry['f
 html.write_text(s, encoding='utf-8')
 print('All six photos are now stored locally and linked in index.html.')
 
-# Preserve the official UEH logo without redrawing, recolouring or stretching it.
-import base64
-logo_urls = ["https://ueh.edu.vn/images/upload/editer/Repositioning%20The%20University%20of%20Economics%20Ho%20Chi%20Minh%20city%20Towards%20A%20Multidisciplinary%20and%20Sustainable%20UEH%20University%20%289%29.jpg"]
+# Official original light-background UEH logo, verified by pixel colours.
+import base64, io
+from PIL import Image
+logo_urls = ["https://ueh.edu.vn/images/upload/editer/Repositioning%20The%20University%20of%20Economics%20Ho%20Chi%20Minh%20city%20Towards%20A%20Multidisciplinary%20and%20Sustainable%20UEH%20University%20%284%29.png","https://ueh.edu.vn/images/upload/editer/Repositioning%20The%20University%20of%20Economics%20Ho%20Chi%20Minh%20city%20Towards%20A%20Multidisciplinary%20and%20Sustainable%20UEH%20University%20%289%29.jpg"]
 logo_source = "https://ueh.edu.vn/en/news/repositioning-the-university-of-economics-ho-chi-minh-city-towards-a-multidisciplinary-and-sustainable-ueh-university-57611"
 logo_error = None
 for logo_url in logo_urls:
     try:
         req = Request(logo_url, headers={'User-Agent':'Mozilla/5.0','Accept':'image/png,image/jpeg,image/*;q=0.9','Referer':logo_source})
         with urlopen(req, timeout=25) as response:
-            logo_data = response.read(8_000_001)
-        if logo_data.startswith(b'\x89PNG\r\n\x1a\n') and len(logo_data) > 1024:
-            mime = 'image/png'
-        elif valid(logo_data):
-            mime = 'image/jpeg'
-        else:
-            raise ValueError('Logo response is not PNG or JPEG')
-        if len(logo_data) > 8_000_000:
-            raise ValueError('Logo response too large')
-        # Embed the official original bytes in the published HTML for reliable loading.
-        logo_uri = 'data:' + mime + ';base64,' + base64.b64encode(logo_data).decode('ascii')
-        page = html.read_text(encoding='utf-8')
-        if logo_urls[0] not in page:
-            raise ValueError('UEH logo slot missing')
-        html.write_text(page.replace(logo_urls[0], logo_uri), encoding='utf-8')
-        print(f'UEH: official alternate main logo embedded - {len(logo_data):,} bytes ({mime}); source: {logo_url}')
+            raw = response.read(8_000_001)
+        if len(raw) > 8_000_000: raise ValueError('Logo too large')
+        original = Image.open(io.BytesIO(raw)).convert('RGBA')
+        img = Image.new('RGBA', original.size, 'white')
+        img.alpha_composite(original)
+        img = img.convert('RGB')
+        w,h = img.size
+        teal = []
+        orange = []
+        white = 0
+        for y in range(h):
+            for x in range(w):
+                r,g,b = img.getpixel((x,y))
+                if min(r,g,b)>235: white+=1
+                if g>r+15 and b>r+12 and g>=b-20 and r<110 and g<170: teal.append((x,y))
+                if r>g+25 and g>b+12 and r>110 and b<160: orange.append((x,y))
+        print(f'UEH candidate {w}x{h}: teal={len(teal)}, orange={len(orange)}, white={white/(w*h):.3f}')
+        if len(teal)<30 or len(orange)<20 or white/(w*h)<0.35:
+            raise ValueError('Not the light-background teal-and-orange official logo')
+        pts=teal+orange
+        left,top,right,bottom=min(x for x,y in pts),min(y for x,y in pts),max(x for x,y in pts)+1,max(y for x,y in pts)+1
+        pad=max(2,round(max(right-left,bottom-top)*.04))
+        crop=img.crop((max(0,left-pad),max(0,top-pad),min(w,right+pad),min(h,bottom+pad)))
+        out=io.BytesIO();crop.save(out,format='PNG')
+        logo_uri='data:image/png;base64,'+base64.b64encode(out.getvalue()).decode('ascii')
+        page=html.read_text(encoding='utf-8')
+        if logo_urls[0] not in page: raise ValueError('UEH logo slot missing')
+        html.write_text(page.replace(logo_urls[0],logo_uri),encoding='utf-8')
+        print(f'UEH: verified original teal-and-orange logo on white; source {logo_url}; crop {crop.width}x{crop.height}')
         break
     except Exception as exc:
-        logo_error = str(exc)
+        logo_error=str(exc)
+        print(f'UEH candidate rejected: {exc}')
 else:
-    # Preserve the direct official URL as a fallback so other website edits can still publish.
-    print(f'::warning::UEH logo could not be cached; retaining direct official image URL. {logo_error}')
+    sys.exit('No verified light-background official logo available: '+str(logo_error))
