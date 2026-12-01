@@ -28,6 +28,11 @@ jobs:
           grep -q 'math-typesetting' _site/index.html
           grep -q '<mfrac>' _site/index.html
           printf '%s\n' "$GITHUB_SHA" > _site/build-version.txt
+          grep -Fq 'Nguyễn Hoàng Minh Phương, Nguyễn Nam Khánh, Nguyễn Thị Thuỳ Dung.' _site/index.html
+          grep -Fq 'id="fin-brand-refinement"' _site/index.html
+          grep -Fq 'class="ueh-logo" src="data:image/' _site/index.html
+          cp _site/index.html "_site/finlab-${GITHUB_SHA:0:8}.html"
+          echo "Versioned website: finlab-${GITHUB_SHA:0:8}.html"
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
@@ -58,3 +63,29 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
+      - name: Verify the live public website
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          base="${PAGE_URL%/}"
+          versioned="$base/finlab-${GITHUB_SHA:0:8}.html"
+          validate() {
+            curl -fsSL --connect-timeout 8 --max-time 20 "$1" -o /tmp/finlab-live.html &&
+            grep -Fq 'Nguyễn Hoàng Minh Phương, Nguyễn Nam Khánh, Nguyễn Thị Thuỳ Dung.' /tmp/finlab-live.html &&
+            grep -Fq 'id="fin-brand-refinement"' /tmp/finlab-live.html &&
+            grep -Fq 'class="ueh-logo" src="data:image/' /tmp/finlab-live.html &&
+            grep -Fq 'class="opening5 scenario-live"' /tmp/finlab-live.html
+          }
+          for attempt in $(seq 1 18); do
+            deployed="$(curl -fsSL --connect-timeout 8 --max-time 20 "$base/build-version.txt?v=$GITHUB_SHA" || true)"
+            if [ "$deployed" = "$GITHUB_SHA" ] && validate "$versioned" && validate "$base/?v=$GITHUB_SHA"; then
+              echo "LIVE VERIFIED: $deployed"
+              echo "LIVE VERIFIED URL: $versioned"
+              exit 0
+            fi
+            echo "Public website verification attempt $attempt: version not yet confirmed"
+            sleep 5
+          done
+          echo "::error::Public website does not yet match the deployed commit"
+          exit 1
