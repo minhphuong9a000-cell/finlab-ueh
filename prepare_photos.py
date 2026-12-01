@@ -17,6 +17,16 @@ def fetch(item):
     path = assets / entry['file']
     if path.exists() and valid(path.read_bytes()):
         return code, True, 'cached'
+    # Reuse exactly the previously verified photo served by our own website.
+    published = 'https://minhphuong9a000-cell.github.io/finlab-ueh/assets/' + entry['file']
+    try:
+        with urlopen(Request(published, headers={'User-Agent':'Mozilla/5.0','Accept':'image/jpeg'}), timeout=15) as response:
+            cached = response.read(20_000_001)
+        if len(cached) <= 20_000_000 and valid(cached):
+            path.write_bytes(cached)
+            return code, True, 'previously published original (' + str(len(cached)) + ' bytes)'
+    except Exception as exc:
+        print(f'{code}: existing published original unavailable: {exc}')
     for attempt in range(3):
         try:
             req = Request(entry['url'], headers={'User-Agent':'Mozilla/5.0','Accept':'image/jpeg,image/*;q=0.9,*/*;q=0.1','Referer':entry['source']})
