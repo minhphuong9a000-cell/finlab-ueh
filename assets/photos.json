@@ -1,0 +1,32 @@
+{
+  "HPG": {
+    "url": "https://businessforum.vn/uploads/2024/09/06/dung-quat-hpg-1725578340.jpeg",
+    "source": "https://businessforum.vn/hoa-phat-hpg-se-day-manh-tai-thi-truong-noi-dia-khi-nha-may-dung-quat-2-van-hanh-a3866.html",
+    "file": "hpg.jpg"
+  },
+  "HVN": {
+    "url": "https://traveltradejournal.com/wp-content/uploads/2025/04/Vietnam-Airlines.jpg",
+    "source": "https://traveltradejournal.com/vietnam-airlines-launches-wide-body-operations-on-mumbai-route-with-boeing-787-and-airbus-a350/",
+    "file": "hvn.jpg"
+  },
+  "MSN": {
+    "url": "https://nhaquanly.vn/uploads/images/2022/10/13/ben-trong-cua-hang-ban-le-win-cua-masan-1665646063.jpg",
+    "source": "https://nhaquanly.vn/masan-group-wincommerce-masan-high-tech-materials-ghi-danh-trong-danh-sach-top-10-thuong-hieu-manh-a8996.html",
+    "file": "msn.jpg"
+  },
+  "FPT": {
+    "url": "https://pbs.twimg.com/media/CSdEHCyUcAArYUd.jpg",
+    "source": "https://x.com/fpt_software/status/659570760097247232",
+    "file": "fpt.jpg"
+  },
+  "NVL": {
+    "url": "https://cafefcdn.com/203337114487263232/2024/11/19/nova1-1732012697305-1732012699878351159138.jpg",
+    "source": "https://cafef.vn/dien-bien-moi-quan-trong-tai-du-an-aqua-city-cua-novaland-188241119173908353.chn",
+    "file": "nvl.jpg"
+  },
+  "VNM": {
+    "url": "https://cdn2.tuoitre.vn/zoom/1200_900/471584752817336320/2026/2/13/photo1770954862739-17709548629682113225127.jpg",
+    "source": "https://tuoitre.vn/kham-pha-sieu-nha-may-sua-vinamilk-diem-sang-phat-trien-ben-vung-20260213105223042.htm",
+    "file": "vnm.jpg"
+  }
+}
