@@ -32,7 +32,9 @@ jobs:
           printf '%s\n' "$GITHUB_SHA" > _site/build-version.txt
           grep -Fq 'Nguyễn Hoàng Minh Phương, Nguyễn Nam Khánh, Nguyễn Thị Thuỳ Dung.' _site/index.html
           grep -Fq 'id="fin-brand-refinement"' _site/index.html
-          grep -Fq 'id="finAmbient"' _site/index.html
+          grep -Fq 'id="fin-balance-control"' _site/index.html
+          grep -Fq 'compact-case-index' _site/index.html
+          grep -Fq 'id="fin-interaction-fix"' _site/index.html
           grep -Fq 'class="quiz-origin"' _site/index.html
           grep -Fq 'class="ueh-logo" src="data:image/' _site/index.html
           cp _site/index.html "_site/finlab-${GITHUB_SHA:0:8}.html"
@@ -78,7 +80,9 @@ jobs:
             curl -fsSL --connect-timeout 8 --max-time 20 "$1" -o /tmp/finlab-live.html &&
             grep -Fq 'Nguyễn Hoàng Minh Phương, Nguyễn Nam Khánh, Nguyễn Thị Thuỳ Dung.' /tmp/finlab-live.html &&
             grep -Fq 'id="fin-brand-refinement"' /tmp/finlab-live.html &&
-            grep -Fq 'id="finAmbient"' /tmp/finlab-live.html &&
+            grep -Fq 'id="fin-balance-control"' /tmp/finlab-live.html &&
+            grep -Fq 'id="fin-interaction-fix"' /tmp/finlab-live.html &&
+            grep -Fq 'compact-case-index' /tmp/finlab-live.html &&
             grep -Fq 'class="quiz-origin"' /tmp/finlab-live.html &&
             grep -Fq 'class="ueh-logo" src="data:image/' /tmp/finlab-live.html &&
             grep -Fq 'class="opening5 scenario-live"' /tmp/finlab-live.html
